@@ -9,6 +9,7 @@ use App\Http\Controllers\AppBaseController;
 use Illuminate\Http\Request;
 use Flash;
 use Response;
+use Session;
 
 class productController extends AppBaseController
 {
@@ -153,9 +154,28 @@ class productController extends AppBaseController
 
         return redirect(route('products.index'));
     }
-public function displayGrid(Request $request)
+
+    public function displayGrid(Request $request)
     {
-    $products = \App\Models\Product::all();
-    return view('products.displaygrid')->with('products', $products);
+        $products = \App\Models\product::all();
+        return view('products.displaygrid')->with('products', $products);
+    }
+
+    public function additem($productid)
+    {
+        if (Session::has('cart')) {
+            $cart = Session::get('cart');
+            if (isset($cart[$productid])) {
+                $cart[$productid]=$cart[$productid]+1;
+            }
+            else {
+                $cart[$productid]=1;
+            }
+        }
+        else {
+            $cart[$productid]=1;
+        }
+        Session::put('cart', $cart);
+        return Response::json(['success'=>true,'total'=>array_sum($cart)],200);
     }
 }
